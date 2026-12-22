@@ -1,0 +1,6 @@
+﻿strategy,trainable_blocks,trainable_embeddings,total_params,trainable_params,frozen_params,trainable_percent,batch_size,sequence_length,peak_allocated_mib_fp32
+head_only,0,False,355362819,1052675,354310144,0.2962,4,512,1444.6
+last_2,2,False,355362819,26245123,329117696,7.3854,4,512,1718.0
+last_4,4,False,355362819,51437571,303925248,14.4747,4,512,1990.3
+last_8,8,False,355362819,101822467,253540352,28.6531,4,512,2534.9
+full,24,True,355362819,355362819,0,100.0,4,512,4723.4

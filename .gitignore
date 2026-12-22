@@ -1,0 +1,31 @@
+# Локальные данные и веса моделей
+/data/raw/*
+!/data/raw/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep
+/models/*
+!/models/.gitkeep
+checkpoint-*/
+*.safetensors
+*.pt
+*.pth
+/outputs/
+/runs/
+/wandb/
+
+# Python и окружение
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.cache/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Редакторы и ОС
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

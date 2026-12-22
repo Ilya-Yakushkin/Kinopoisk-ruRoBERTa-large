@@ -1,0 +1,4 @@
+﻿split,rows,missing_id,missing_text,missing_label,missing_label_text,empty_or_missing_text,invalid_labels,duplicate_ids,duplicate_texts,duplicate_normalized
+train,10500,0,0,0,0,0,0,0,0,2
+validation,1500,0,0,0,0,0,0,0,0,0
+test,1500,0,0,0,0,0,0,0,0,0

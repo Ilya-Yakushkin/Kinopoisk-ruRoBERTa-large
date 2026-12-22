@@ -1,0 +1,10 @@
+﻿split,label,count,percent
+train,Bad,3500,33.333
+train,Neutral,3500,33.333
+train,Good,3500,33.333
+validation,Bad,500,33.333
+validation,Neutral,500,33.333
+validation,Good,500,33.333
+test,Bad,500,33.333
+test,Neutral,500,33.333
+test,Good,500,33.333

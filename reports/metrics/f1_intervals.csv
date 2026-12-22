@@ -1,0 +1,5 @@
+﻿strategy,reference,repeats,ci_low,ci_high
+head_only,full,3000,-0.05970426,-0.01368780
+last_2,full,3000,-0.01752019,0.02145810
+last_4,full,3000,-0.01670287,0.01797964
+last_8,full,3000,-0.02248262,0.01530996
