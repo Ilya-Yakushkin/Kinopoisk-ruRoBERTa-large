@@ -27,16 +27,16 @@ class Results(QWidget):
     def __init__(self):
         super().__init__()
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 15, 0, 0)
+        layout.setContentsMargins(0, 0, 0, 0)
         frame, inside = card()
         layout.addWidget(frame)
         toolbar = QHBoxLayout()
-        toolbar.addWidget(label("Результаты экспериментов", "title"))
-        toolbar.addStretch()
         self.choice = QComboBox()
+        self.choice.setAccessibleName("Раздел результатов")
         self.choice.addItems(["Метрики на тесте", "Кривые обучения", "Ресурсы и качество",
                               "Матрицы ошибок", "Качество и затраты", "Ошибки классификации"])
         toolbar.addWidget(self.choice)
+        toolbar.addStretch()
         toolbar.addWidget(button("Обновить", self.reload))
         inside.addLayout(toolbar)
         self.stack = QStackedWidget()
@@ -58,6 +58,7 @@ class Results(QWidget):
     def error_page(self):
         page = QWidget()
         layout = QVBoxLayout(page)
+        layout.setContentsMargins(0, 0, 0, 0)
         controls = QHBoxLayout()
         self.strategy = QComboBox()
         for key, name in NAMES.items():

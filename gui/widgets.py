@@ -6,7 +6,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QFrame, QHeaderView, QLabel,
 
 from src.definitions import NAMES
 
-COLORS = ("#b34c37", "#576b8b", "#087e69")
+COLORS = ("#cf4360", "#6553cc", "#098568")
 
 
 def label(text="", name="", wrap=False):

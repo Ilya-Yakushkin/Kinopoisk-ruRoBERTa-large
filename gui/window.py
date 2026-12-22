@@ -2,8 +2,8 @@
 
 import json
 
-from PySide6.QtCore import Qt, QThread, Signal
-from PySide6.QtGui import QColor
+from PySide6.QtCore import QDir, Qt, QThread, Signal
+from PySide6.QtGui import QColor, QPixmap
 from PySide6.QtWidgets import (QComboBox, QHBoxLayout, QMainWindow, QPlainTextEdit,
                                QProgressBar, QStackedWidget, QTabBar, QVBoxLayout, QWidget)
 
@@ -11,6 +11,8 @@ from gui.inference import Inference, ROOT
 from gui.results import Results
 from gui.widgets import COLORS, button, card, label, percent, set_row, table
 from src.definitions import CLASSES, NAMES
+
+QDir.addSearchPath("icons", str(ROOT / "gui"))
 
 
 def available_models():
@@ -28,9 +30,9 @@ class Window(QMainWindow):
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Тональность отзывов  ·  ruRoBERTa-large")
-        self.setMinimumSize(980, 670)
-        self.resize(1170, 765)
+        self.setWindowTitle("Анализ отзывов")
+        self.setMinimumSize(960, 600)
+        self.resize(1080, 670)
         self.busy = False
         self.compare = False
         self.examples = [
@@ -49,34 +51,26 @@ class Window(QMainWindow):
         root = QWidget()
         root.setObjectName("root")
         self.setCentralWidget(root)
-        base = QVBoxLayout(root)
-        base.setContentsMargins(0, 0, 0, 0)
-        base.setSpacing(0)
-        header = QWidget()
-        header.setObjectName("header")
-        bar = QHBoxLayout(header)
-        bar.setContentsMargins(30, 18, 30, 18)
-        bar.addWidget(label("Тональность отзывов", "brand"))
-        bar.addStretch()
-        bar.addWidget(label("Кинопоиск    /   ", "tag"))
-        bar.addWidget(label("ruRoBERTa-large", "version"))
-        base.addWidget(header)
-        body = QVBoxLayout()
-        body.setContentsMargins(27, 4, 27, 22)
-        base.addLayout(body, 1)
+        body = QVBoxLayout(root)
+        body.setContentsMargins(22, 18, 22, 22)
+        body.setSpacing(16)
+        bar = QHBoxLayout()
         self.nav = QTabBar()
         self.nav.setExpanding(False)
         self.nav.setDrawBase(False)
-        for caption in ("Анализ отзыва", "Сравнение моделей", "Результаты"):
+        self.nav.setCursor(Qt.CursorShape.PointingHandCursor)
+        for caption in ("Анализ", "Сравнение моделей", "Результаты"):
             self.nav.addTab(caption)
-        body.addWidget(self.nav)
+        bar.addWidget(self.nav)
+        self.status = label("", "caption", True)
+        self.status.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        bar.addWidget(self.status, 1)
+        body.addLayout(bar)
         self.pages = QStackedWidget()
         body.addWidget(self.pages, 1)
         self.pages.addWidget(self.prediction_page())
         self.results = Results()
         self.pages.addWidget(self.results)
-        self.status = label("", "caption", True)
-        body.addWidget(self.status)
         self.nav.currentChanged.connect(self.navigate)
         self.text.textChanged.connect(self.reset_prediction)
         self.models.currentIndexChanged.connect(self.reset_prediction)
@@ -95,52 +89,64 @@ class Window(QMainWindow):
 
     def prediction_page(self):
         page = QWidget()
-        layout = QHBoxLayout(page)
-        layout.setContentsMargins(0, 15, 0, 10)
-        layout.setSpacing(16)
+        self.columns = QHBoxLayout(page)
+        self.columns.setContentsMargins(0, 0, 0, 0)
+        self.columns.setSpacing(16)
         editor, left = card()
-        layout.addWidget(editor, 4)
+        self.columns.addWidget(editor)
+        self.text = QPlainTextEdit()
         top = QHBoxLayout()
         top.addWidget(label("Текст отзыва", "title"))
         top.addStretch()
         self.example = button("Пример", self.fill_example)
         top.addWidget(self.example)
+        self.clear = button("Очистить", self.text.clear)
+        top.addWidget(self.clear)
         left.addLayout(top)
-        self.text = QPlainTextEdit()
         self.text.setPlaceholderText("Напишите или вставьте отзыв о фильме…")
         self.text.setAccessibleName("Текст отзыва о фильме")
         left.addWidget(self.text, 1)
-        info = QHBoxLayout()
         self.counter = label("", "caption")
-        info.addWidget(self.counter)
-        info.addStretch()
-        self.clear = button("Очистить", self.text.clear)
-        info.addWidget(self.clear)
-        left.addLayout(info)
-        self.model_title = label("Стратегия дообучения", "caption")
-        left.addWidget(self.model_title)
+        left.addWidget(self.counter, 0, Qt.AlignmentFlag.AlignRight)
+        options = QHBoxLayout()
+        self.model_title = label("Стратегия дообучения")
+        options.addWidget(self.model_title)
         self.models = QComboBox()
         self.models.setAccessibleName("Стратегия дообучения")
-        left.addWidget(self.models)
+        options.addWidget(self.models, 1)
+        left.addLayout(options)
         self.run_button = button("Определить тональность", self.start, True)
         left.addWidget(self.run_button)
         self.output = QStackedWidget()
-        layout.addWidget(self.output, 5)
+        self.columns.addWidget(self.output, 5)
 
         frame, right = card()
-        right.addWidget(label("Прогноз модели", "title"))
+        title = QHBoxLayout()
+        title.addWidget(label("Тональность", "title"))
+        title.addStretch()
+        self.hint = label("", "caption")
+        title.addWidget(self.hint)
+        right.addLayout(title)
+        right.addStretch()
+        self.placeholder = QPixmap("icons:sentiment.svg")
         self.verdict = label("", "headline")
-        right.addSpacing(10)
+        self.verdict.setAlignment(Qt.AlignmentFlag.AlignCenter)
         right.addWidget(self.verdict)
         self.length = label("", "caption", True)
+        self.length.setAlignment(Qt.AlignmentFlag.AlignCenter)
         right.addWidget(self.length)
         self.bars, self.probabilities = [], []
         right.addStretch()
         for index, name in enumerate(CLASSES):
+            right.addSpacing(4)
             line = QHBoxLayout()
+            dot = label()
+            dot.setFixedSize(10, 10)
+            dot.setStyleSheet(f"background: {COLORS[index]}; border-radius: 5px;")
+            line.addWidget(dot)
             line.addWidget(label(name))
             line.addStretch()
-            value = label()
+            value = label("", "value")
             line.addWidget(value)
             right.addLayout(line)
             meter = QProgressBar()
@@ -148,26 +154,22 @@ class Window(QMainWindow):
             meter.setRange(0, 1000)
             meter.setFixedHeight(10)
             meter.setTextVisible(False)
-            meter.setStyleSheet("QProgressBar {background:#eaf0f5; border:none; border-radius:5px;}"
-                                "QProgressBar::chunk {background:" + COLORS[index] + "; border-radius:5px;}")
+            meter.setStyleSheet("QProgressBar::chunk {background:" + COLORS[index] + "; border-radius:5px;}")
             self.bars.append(meter)
             self.probabilities.append(value)
             right.addWidget(meter)
-        right.addStretch()
-        self.hint = label("", "note", True)
-        right.addWidget(self.hint)
         self.output.addWidget(frame)
 
         frame, right = card()
-        right.addWidget(label("Прогнозы на одном тексте", "title"))
+        right.addWidget(label("Прогнозы", "title"))
         self.comparison = table(["Стратегия", "Прогноз", "Вероятность", "Время, мс"])
         self.comparison.horizontalHeader().setSectionResizeMode(
             1, self.comparison.horizontalHeader().ResizeMode.ResizeToContents)
         right.addWidget(self.comparison)
-        self.comparison_note = label("", "note", True)
+        self.comparison_note = label("", "caption", True)
         right.addWidget(self.comparison_note)
-        right.addWidget(label("Время одного прямого прохода после прогрева. Чтение весов и "
-                              "токенизация исключены из замера.", "caption", True))
+        self.comparison.horizontalHeaderItem(3).setToolTip(
+            "Время одного прохода после прогрева, без загрузки весов и токенизации.")
         self.output.addWidget(frame)
         return page
 
@@ -178,6 +180,7 @@ class Window(QMainWindow):
             self.results.reload()
             return
         self.compare = index == 1
+        self.columns.setStretch(0, 4 if self.compare else 6)
         self.output.setCurrentIndex(index)
         self.model_title.setVisible(not self.compare)
         self.models.setVisible(not self.compare)
@@ -195,21 +198,21 @@ class Window(QMainWindow):
         self.reset_prediction()
 
     def reset_prediction(self):
-        self.verdict.setText("Ожидание анализа")
+        self.verdict.setPixmap(self.placeholder)
         self.verdict.setStyleSheet("")
-        self.length.setText("Для прогноза модель использует до 512 токенов.")
-        self.hint.setText("Здесь появятся вероятности трёх классов и время прогноза.")
+        self.length.setText("Здесь появится прогноз")
+        self.hint.clear()
         for bar, value in zip(self.bars, self.probabilities):
             bar.setValue(0)
             value.setText("—")
         for i, name in enumerate(NAMES.values()):
             set_row(self.comparison, i, [name, "—", "—", "—"])
-        self.comparison_note.setText("Все доступные модели получат один и тот же текст.")
+        self.comparison_note.clear()
         text = self.text.toPlainText()
+        self.clear.setEnabled(bool(text))
         self.counter.setText(f"Символов: {len(text):,}".replace(",", " "))
         self.run_button.setEnabled(bool(text.strip() and self.ready) and not self.busy)
-        self.status.setText(f"Доступно моделей: {len(self.ready)} из 5   ·   Обработка на этом компьютере"
-                            if self.ready else "Пока нет обученных моделей. Запустите scripts/train.py.")
+        self.status.setText("" if self.ready else "Нет обученных моделей. Запустите scripts/train.py.")
 
     def fill_example(self):
         self.text.setPlainText(self.examples[self.example_index])
@@ -253,8 +256,8 @@ class Window(QMainWindow):
             for bar, value, p in zip(self.bars, self.probabilities, probs):
                 bar.setValue(round(p * 1000))
                 value.setText(percent(p))
-            self.hint.setText(f"{NAMES[name]}   ·   {result['device']}   ·   Прогноз за {elapsed} мс")
-        self.status.setText("Готово   ·   Вероятности отражают оценку модели для этого текста.")
+            self.hint.setText(f"{result['device']}   ·   {elapsed} мс")
+        self.status.clear()
 
     def closeEvent(self, event):
         if self.busy:
